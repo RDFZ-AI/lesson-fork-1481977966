@@ -3,12 +3,21 @@ import { createRoot } from 'react-dom/client';
 import anime from 'animejs';
 
 window.anime = anime;
-window.GEWU_BASE = import.meta.env.BASE_URL;
+// API 随实际文档挂载目录解析，保留教师前缀与无尾斜杠入口。
+const lessonDirectory = new URL(window.location.href);
+lessonDirectory.search = '';
+lessonDirectory.hash = '';
+if (/\/(?:index|game-friction|game-coulomb)\.html$/.test(lessonDirectory.pathname)) {
+  lessonDirectory.pathname = lessonDirectory.pathname.slice(0, lessonDirectory.pathname.lastIndexOf('/') + 1);
+} else if (!lessonDirectory.pathname.endsWith('/')) {
+  lessonDirectory.pathname += '/';
+}
+window.GEWU_BASE = lessonDirectory.pathname;
 try { localStorage.removeItem('gewu-ai'); } catch (_) { /* Storage may be unavailable. */ }
 
 const nativeFetch = window.fetch.bind(window);
-const sessionURL = new URL(window.GEWU_BASE + 'api/session', location.origin);
-const feedbackURL = new URL(window.GEWU_BASE + 'api/feedback', location.origin);
+const sessionURL = new URL('api/session', lessonDirectory);
+const feedbackURL = new URL('api/feedback', lessonDirectory);
 let student = null;
 let generation = 0;
 let snapshotKey;
